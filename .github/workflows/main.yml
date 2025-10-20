@@ -1,32 +1,31 @@
 name: Build iOS IPA
 
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: macos-latest
+
     steps:
-      - name: Checkout source
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Xcode
-        run: xcodebuild -version
-
-      - name: Build iOS project
+      - name: Install dependencies
         run: |
-          mkdir -p output
-          xcodebuild -scheme H5GG \
-            -sdk iphoneos \
-            -configuration Release \
-            -archivePath output/H5GG.xcarchive archive || true
-          xcodebuild -exportArchive \
-            -archivePath output/H5GG.xcarchive \
-            -exportPath output \
-            -exportOptionsPlist ExportOptions.plist || true
+          brew install python3
+          brew install node
+          npm install -g ios-deploy
 
-     - name: Upload IPA
-  uses: actions/upload-artifact@v4
-  with:
-    name: H5GG-IPA
-    path: build/Release-iphoneos/*.ipa
+      - name: Build iOS IPA
+        run: |
+          xcodebuild -scheme H5GG -configuration Release -archivePath build/H5GG.xcarchive archive
+          xcodebuild -exportArchive -archivePath build/H5GG.xcarchive -exportPath build/Release-iphoneos -exportOptionsPlist ExportOptions.plist
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: H5GG-IPA
+          path: build/Release-iphoneos/*.ipa
