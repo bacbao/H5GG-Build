@@ -25,8 +25,8 @@ jobs:
             -exportPath output \
             -exportOptionsPlist ExportOptions.plist || true
 
-      - name: Upload IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: H5GG-IPA
-          path: output
+     - name: Upload IPA
+  uses: actions/upload-artifact@v4
+  with:
+    name: H5GG-IPA
+    path: build/Release-iphoneos/*.ipa
